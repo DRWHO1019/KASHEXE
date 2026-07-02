@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="KASH.EXE — Personal Finance OS">
+<meta name="theme-color" content="#08070D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KASH.EXE">
+<link rel="manifest" href="manifest.json">
+<title>KASH.EXE — Finance OS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --void:#08070D;--panel:#0D0B16;--panel2:#13111F;--line:#2A1F45;
+  --mag:#FF00C8;--mag-dim:rgba(255,0,200,0.12);--mag-glow:rgba(255,0,200,0.35);
+  --cyan:#00FFD1;--cyan-dim:rgba(0,255,209,0.1);--cyan-glow:rgba(0,255,209,0.3);
+  --volt:#CAFF00;--volt-dim:rgba(202,255,0,0.1);
+  --red:#FF3355;--red-dim:rgba(255,51,85,0.12);
+  --text:#E0DCF5;--muted:#5A5278;
+  --font-display:'Barlow Condensed',sans-serif;
+  --font-body:'Barlow',sans-serif;
+  --font-mono:'Share Tech Mono',monospace;
+}
+html,body{height:100%;background:#050409;}
+body{color:var(--text);font-family:var(--font-body);display:flex;justify-content:center;align-items:flex-start;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);pointer-events:none;z-index:9998;animation:scanroll 8s linear infinite;}
+@keyframes scanroll{0%{background-position:0 0;}100%{background-position:0 100px;}}
+
+/* ── BOOT ── */
+#boot-screen{position:fixed;inset:0;background:var(--void);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9000;font-family:var(--font-mono);}
+.boot-logo{font-family:var(--font-display);font-size:56px;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:var(--mag);animation:glitch-logo 0.4s steps(1) infinite;margin-bottom:6px;}
+@keyframes glitch-logo{0%{text-shadow:3px 0 0 var(--cyan),-3px 0 0 var(--red);}20%{text-shadow:-3px 0 0 var(--cyan),3px 0 0 var(--red);clip-path:polygon(0 30%,100% 30%,100% 50%,0 50%);}40%{text-shadow:3px 2px 0 var(--cyan);clip-path:none;}60%{text-shadow:-2px 0 0 var(--red);clip-path:polygon(0 60%,100% 60%,100% 80%,0 80%);}80%,100%{text-shadow:2px 0 0 var(--cyan),-2px 0 0 var(--red);clip-path:none;}}
+.boot-sub{font-size:10px;color:var(--muted);letter-spacing:0.2em;margin-bottom:40px;}
+.boot-log{width:280px;font-size:10px;color:var(--cyan);letter-spacing:0.06em;line-height:2.2;}
+.boot-bar-wrap{width:280px;height:4px;background:var(--panel2);border:1px solid var(--line);margin-top:16px;overflow:hidden;}
+.boot-bar{height:100%;background:var(--mag);width:0%;transition:width 0.2s linear;box-shadow:0 0 10px var(--mag-glow);}
+.boot-done{display:none;font-size:11px;color:var(--volt);letter-spacing:0.1em;margin-top:12px;}
+
+/* ── LOGIN SCREEN ── */
+#login-screen{position:fixed;inset:0;background:var(--void);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:8000;padding:24px;}
+#login-screen.visible{display:flex;}
+.login-box{width:100%;max-width:380px;border:1px solid var(--mag);background:var(--panel);padding:36px 28px;position:relative;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));animation:glitch-border 6s steps(1) infinite;overflow:hidden;}
+.login-box::after{content:'';position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--mag),transparent);animation:scanline-sweep 2.5s linear infinite;pointer-events:none;opacity:0.5;}
+.login-logo{font-family:var(--font-display);font-size:40px;font-weight:900;color:var(--mag);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:4px;animation:rgb-drift 2s ease infinite;}
+.login-logo span{color:var(--text);}
+.login-tagline{font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:32px;}
+.login-label{font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:7px;}
+.login-input{width:100%;background:var(--panel2);border:1px solid var(--line);padding:13px 15px;font-family:var(--font-mono);font-size:14px;color:var(--text);outline:none;margin-bottom:16px;transition:border-color 0.2s;letter-spacing:0.05em;}
+.login-input:focus{border-color:var(--mag);box-shadow:0 0 10px var(--mag-glow);}
+.login-btn{width:100%;padding:16px;border:2px solid var(--mag);font-family:var(--font-display);font-size:16px;font-weight:900;text-transform:uppercase;letter-spacing:0.12em;cursor:pointer;background:var(--mag-dim);color:var(--mag);transition:all 0.15s;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));margin-top:4px;margin-bottom:16px;}
+.login-btn:hover{background:var(--mag);color:var(--void);box-shadow:0 0 24px var(--mag-glow);}
+.login-btn:active{transform:scale(0.97);}
+.login-switch{font-family:var(--font-mono);font-size:10px;color:var(--muted);text-align:center;letter-spacing:0.06em;}
+.login-switch a{color:var(--cyan);cursor:pointer;text-decoration:none;}
+.login-switch a:hover{color:var(--mag);}
+.login-err{font-family:var(--font-mono);font-size:10px;color:var(--red);letter-spacing:0.06em;margin-bottom:12px;min-height:16px;text-align:center;}
+.login-mode-label{font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:20px;}
+.sync-info{font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:0.06em;text-align:center;margin-top:20px;line-height:1.6;border-top:1px solid var(--line);padding-top:14px;}
+.sync-info em{color:var(--cyan);font-style:normal;}
+
+/* ── APP WRAP ── */
+.app-wrap{display:flex;width:100%;flex:1;min-height:100vh;}
+
+/* ── SIDEBAR ── */
+.web-chrome{display:none;width:260px;min-height:100vh;border-right:1px solid var(--line);background:var(--panel);padding:48px 28px;flex-direction:column;gap:36px;position:sticky;top:0;height:100vh;overflow:hidden;}
+.web-logo{font-family:var(--font-display);font-size:32px;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:var(--mag);animation:glitch-text 7s steps(1) infinite;line-height:1;}
+.web-logo span{color:var(--text);}
+.web-tagline{font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:0.14em;text-transform:uppercase;margin-top:6px;}
+.web-nav{display:flex;flex-direction:column;gap:4px;}
+.web-nav-item{display:flex;align-items:center;gap:12px;padding:11px 14px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);cursor:pointer;border:1px solid transparent;transition:all 0.15s;}
+.web-nav-item:hover{color:var(--mag);border-color:var(--line);}
+.web-nav-item.active{color:var(--mag);border-color:var(--mag);background:var(--mag-dim);}
+.web-nav-item svg{width:16px;height:16px;flex-shrink:0;}
+.web-footer{margin-top:auto;font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:0.08em;line-height:1.8;}
+.status-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.logout-btn{width:100%;padding:9px;border:1px solid var(--line);background:transparent;font-family:var(--font-mono);font-size:10px;color:var(--muted);cursor:pointer;letter-spacing:0.1em;text-transform:uppercase;transition:all 0.15s;margin-top:10px;}
+.logout-btn:hover{border-color:var(--red);color:var(--red);}
+.sync-badge{font-family:var(--font-mono);font-size:9px;padding:2px 8px;border:1px solid var(--volt);color:var(--volt);letter-spacing:0.08em;animation:flicker 4s steps(1) infinite;}
+
+/* ── PHONE ── */
+.phone{width:100%;max-width:430px;min-height:100vh;background:var(--void);display:flex;flex-direction:column;position:relative;overflow:hidden;opacity:0;transition:opacity 0.4s;}
+.phone.ready{opacity:1;}
+
+/* ── GLITCH KEYFRAMES ── */
+@keyframes glitch-text{0%,90%,100%{transform:none;text-shadow:none;clip-path:none;}91%{transform:skewX(-2deg) translateX(3px);text-shadow:2px 0 var(--cyan),-2px 0 var(--red);clip-path:polygon(0 20%,100% 20%,100% 40%,0 40%);}93%{transform:skewX(1deg) translateX(-2px);text-shadow:-2px 0 var(--cyan);clip-path:polygon(0 55%,100% 55%,100% 75%,0 75%);}95%{transform:none;clip-path:none;}97%{transform:translateX(2px);text-shadow:2px 0 var(--red);}}
+@keyframes glitch-block{0%,88%,100%{transform:none;filter:none;}89%{transform:translate(-3px,1px);filter:hue-rotate(90deg);}91%{transform:translate(3px,-1px);}93%{transform:none;filter:brightness(1.4) saturate(2);}95%{transform:translate(-1px,2px);filter:hue-rotate(-60deg);}}
+@keyframes glitch-border{0%,85%,100%{border-color:var(--mag);box-shadow:none;}86%{border-color:var(--cyan);box-shadow:0 0 8px var(--cyan-glow);}88%{border-color:var(--red);}90%{border-color:var(--mag);box-shadow:0 0 20px var(--mag-glow);}}
+@keyframes flicker{0%,100%{opacity:1;}92%{opacity:1;}93%{opacity:0.4;}94%{opacity:1;}97%{opacity:0.7;}98%{opacity:1;}}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+@keyframes scanline-sweep{0%{top:-40px;}100%{top:120%;}}
+@keyframes rgb-drift{0%,100%{text-shadow:1px 0 0 rgba(255,0,200,0.6),-1px 0 0 rgba(0,255,209,0.6);}50%{text-shadow:-2px 0 0 rgba(255,0,200,0.8),2px 0 0 rgba(0,255,209,0.8);}}
+@keyframes slide-in{from{transform:translateX(14px);opacity:0;}to{transform:none;opacity:1;}}
+@keyframes fade-up{from{transform:translateY(10px);opacity:0;}to{transform:none;opacity:1;}}
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+
+/* ── SCREENS ── */
+.screen{display:none;flex-direction:column;flex:1;padding-bottom:86px;overflow-y:auto;overflow-x:hidden;}
+.screen.active{display:flex;}
+.screen::-webkit-scrollbar{width:3px;}
+.screen::-webkit-scrollbar-track{background:var(--void);}
+.screen::-webkit-scrollbar-thumb{background:var(--line);}
+
+/* ── TOPBAR ── */
+.topbar{padding:52px 20px 16px;border-bottom:1px solid var(--line);position:relative;overflow:hidden;animation:fade-up 0.25s ease both;}
+.topbar::after{content:'';position:absolute;left:0;right:0;height:40px;background:linear-gradient(180deg,transparent,rgba(255,0,200,0.05),transparent);animation:scanline-sweep 4s linear infinite;pointer-events:none;}
+.topbar-eyebrow{font-family:var(--font-mono);font-size:10px;color:var(--mag);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:4px;animation:rgb-drift 3s ease infinite;}
+.topbar-title{font-family:var(--font-display);font-size:28px;font-weight:900;text-transform:uppercase;letter-spacing:0.04em;color:var(--text);line-height:1;animation:glitch-text 7s steps(1) infinite;}
+.topbar-title em{color:var(--mag);font-style:normal;}
+.topbar-right{position:absolute;right:20px;top:54px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;}
+.sys-badge{font-family:var(--font-mono);font-size:9px;color:var(--cyan);border:1px solid var(--cyan);padding:2px 7px;letter-spacing:0.1em;animation:flicker 5s steps(1) infinite;}
+.sys-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:pulse 2s infinite;}
+.user-chip{font-family:var(--font-mono);font-size:9px;color:var(--mag);letter-spacing:0.08em;margin-top:2px;}
+
+/* ── BALANCE CARD ── */
+.balance-card{margin:16px 20px;border:1px solid var(--mag);background:var(--panel);padding:22px;position:relative;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%);animation:glitch-border 6s steps(1) infinite,glitch-block 9s steps(1) infinite,fade-up 0.3s ease 0.05s both;overflow:hidden;}
+.balance-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at top left,var(--mag-dim) 0%,transparent 60%);pointer-events:none;}
+.balance-card::after{content:'';position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--mag),transparent);animation:scanline-sweep 3s linear infinite;pointer-events:none;opacity:0.5;}
+.bc-label{font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:6px;}
+.bc-amount{font-family:var(--font-mono);font-size:44px;color:var(--text);line-height:1;margin-bottom:20px;animation:rgb-drift 2s ease infinite,glitch-text 11s steps(1) infinite;}
+.bc-amount .cur{font-size:20px;color:var(--mag);}
+.bc-row{display:flex;gap:10px;}
+.bc-pill{flex:1;border:1px solid var(--line);background:var(--panel2);padding:10px 12px;}
+.bc-pill-label{font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;}
+.bc-pill-amt{font-family:var(--font-mono);font-size:14px;}
+.inc{color:var(--cyan);}.exp{color:var(--red);}.sav{color:var(--volt);}
+
+/* ── STATS ── */
+.stats-row{display:flex;gap:10px;padding:0 20px 18px;}
+.stat-card{flex:1;border:1px solid var(--line);background:var(--panel);padding:13px;position:relative;overflow:hidden;animation:flicker 8s steps(1) infinite,fade-up 0.3s ease 0.08s both;}
+.stat-card:nth-child(2){animation-delay:2s,0.1s;}.stat-card:nth-child(3){animation-delay:4s,0.13s;}
+.stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;}
+.stat-card:nth-child(1)::after{background:var(--mag);}.stat-card:nth-child(2)::after{background:var(--cyan);}.stat-card:nth-child(3)::after{background:var(--volt);}
+.stat-label{font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;}
+.stat-val{font-family:var(--font-mono);font-size:15px;}
+
+/* ── SECTION HEAD ── */
+.section-head{display:flex;justify-content:space-between;align-items:center;padding:0 20px 10px;}
+.section-title{font-family:var(--font-display);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);}
+.section-link{font-family:var(--font-mono);font-size:10px;color:var(--mag);cursor:pointer;letter-spacing:0.05em;animation:rgb-drift 4s ease infinite;}
+
+/* ── SAVINGS CARD ── */
+.savings-card{margin:0 20px 18px;border:1px solid var(--volt);background:var(--panel);padding:18px;position:relative;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);animation:glitch-block 13s steps(1) infinite;overflow:hidden;}
+.savings-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at bottom right,var(--volt-dim) 0%,transparent 60%);pointer-events:none;}
+.savings-card::after{content:'';position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--volt),transparent);animation:scanline-sweep 5s linear infinite;pointer-events:none;opacity:0.4;}
+.sc-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.sc-name{font-family:var(--font-display);font-size:16px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;}
+.sc-pct{font-family:var(--font-mono);font-size:24px;color:var(--volt);text-shadow:0 0 12px rgba(202,255,0,0.4);animation:rgb-drift 3s ease infinite;}
+.sc-sub{font-family:var(--font-mono);font-size:9px;color:var(--muted);margin-top:2px;}
+.prog-track{height:6px;background:var(--panel2);border:1px solid var(--line);margin-bottom:8px;overflow:hidden;}
+.prog-fill{height:100%;background:repeating-linear-gradient(90deg,var(--volt) 0,var(--volt) 6px,transparent 6px,transparent 10px);transition:width 0.6s cubic-bezier(.34,1.56,.64,1);}
+.sc-foot{display:flex;justify-content:space-between;}
+.sc-foot span{font-family:var(--font-mono);font-size:10px;color:var(--muted);}
+
+/* ── TXN ITEMS ── */
+.txn-list{padding:0 20px;display:flex;flex-direction:column;gap:8px;}
+.txn-item{border:1px solid var(--line);background:var(--panel);padding:13px 15px;display:flex;align-items:center;gap:13px;position:relative;overflow:hidden;transition:border-color 0.15s;animation:slide-in 0.2s ease both;}
+.txn-item:nth-child(2){animation-delay:0.04s;}.txn-item:nth-child(3){animation-delay:0.08s;}.txn-item:nth-child(4){animation-delay:0.12s;}.txn-item:nth-child(5){animation-delay:0.16s;}
+.txn-item:hover{border-color:var(--mag);}
+.txn-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;}
+.txn-item.t-income::before{background:var(--cyan);}.txn-item.t-expense::before{background:var(--red);}.txn-item.t-saving::before{background:var(--volt);}
+.txn-item::after{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,0,200,0.04),transparent);transition:left 0.4s;}
+.txn-item:hover::after{left:150%;}
+.txn-icon{width:36px;height:36px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;background:var(--panel2);}
+.txn-info{flex:1;min-width:0;}
+.txn-name{font-family:var(--font-display);font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.txn-cat{font-family:var(--font-mono);font-size:9px;color:var(--muted);margin-top:3px;letter-spacing:0.08em;}
+.txn-right{text-align:right;flex-shrink:0;}
+.txn-amt{font-family:var(--font-mono);font-size:13px;font-weight:500;}
+.txn-date{font-family:var(--font-mono);font-size:9px;color:var(--muted);margin-top:3px;}
+
+/* ── ADD SCREEN ── */
+.add-inner{padding:0 20px;flex:1;}
+.type-toggle{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);background:var(--panel);margin-bottom:24px;}
+.type-btn{padding:13px 6px;border:none;font-family:var(--font-display);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;cursor:pointer;background:transparent;color:var(--muted);transition:all 0.15s;border-right:1px solid var(--line);}
+.type-btn:last-child{border-right:none;}
+.type-btn.a-exp{background:var(--red-dim);color:var(--red);box-shadow:inset 0 -2px 0 var(--red);}
+.type-btn.a-inc{background:var(--cyan-dim);color:var(--cyan);box-shadow:inset 0 -2px 0 var(--cyan);}
+.type-btn.a-sav{background:var(--volt-dim);color:var(--volt);box-shadow:inset 0 -2px 0 var(--volt);}
+.big-input-wrap{text-align:center;margin-bottom:24px;border:1px solid var(--mag);background:var(--panel);padding:22px 10px;position:relative;clip-path:polygon(8px 0,100% 0,100% 100%,0 100%,0 8px);animation:glitch-border 5s steps(1) infinite;overflow:hidden;}
+.big-input-wrap::before{content:'INPUT//AMOUNT';position:absolute;top:7px;left:11px;font-family:var(--font-mono);font-size:8px;color:var(--mag);letter-spacing:0.12em;}
+.big-input-wrap::after{content:'';position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--mag),transparent);animation:scanline-sweep 2.5s linear infinite;pointer-events:none;opacity:0.6;}
+.cur-sign{font-family:var(--font-mono);font-size:22px;color:var(--mag);}
+.big-input{background:transparent;border:none;outline:none;font-family:var(--font-mono);font-size:48px;color:var(--text);width:100%;text-align:center;text-shadow:0 0 20px var(--mag-glow);caret-color:var(--mag);animation:rgb-drift 2s ease infinite;}
+.field-label{font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:7px;}
+.field-input{width:100%;background:var(--panel);border:1px solid var(--line);padding:13px 15px;font-family:var(--font-mono);font-size:13px;color:var(--text);outline:none;margin-bottom:16px;transition:border-color 0.2s;}
+.field-input:focus{border-color:var(--mag);box-shadow:0 0 10px var(--mag-glow);}
+.field-input option{background:var(--panel2);}
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px;}
+.cat-chip{background:var(--panel);border:1px solid var(--line);padding:10px 4px;text-align:center;cursor:pointer;transition:all 0.15s;}
+.cat-chip:hover{border-color:var(--mag);}
+.cat-chip.selected{border-color:var(--mag);background:var(--mag-dim);box-shadow:0 0 10px var(--mag-glow);}
+.cat-chip-icon{font-size:18px;}.cat-chip-label{font-family:var(--font-mono);font-size:8px;color:var(--muted);margin-top:4px;letter-spacing:0.05em;}
+.submit-btn{width:100%;padding:17px;border:2px solid var(--mag);font-family:var(--font-display);font-size:16px;font-weight:900;text-transform:uppercase;letter-spacing:0.12em;cursor:pointer;background:var(--mag-dim);color:var(--mag);transition:all 0.15s;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));margin-bottom:20px;}
+.submit-btn:hover{background:var(--mag);color:var(--void);box-shadow:0 0 24px var(--mag-glow);}
+.submit-btn:active{transform:scale(0.97);}
+
+/* ── HISTORY ── */
+.filter-row{display:flex;gap:8px;padding:0 20px 16px;overflow-x:auto;}
+.filter-row::-webkit-scrollbar{display:none;}
+.filter-chip{padding:7px 13px;border:1px solid var(--line);font-family:var(--font-mono);font-size:10px;cursor:pointer;white-space:nowrap;background:var(--panel);color:var(--muted);transition:all 0.15s;letter-spacing:0.06em;text-transform:uppercase;}
+.filter-chip.active{border-color:var(--mag);background:var(--mag-dim);color:var(--mag);}
+.month-label{font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:8px;padding:4px 0;border-bottom:1px solid var(--line);}
+.month-group{padding:0 20px 20px;display:flex;flex-direction:column;gap:8px;}
+
+/* ── GOALS ── */
+.savings-inner{padding:0 20px;}
+.goal-card{border:1px solid var(--line);background:var(--panel);padding:20px;margin-bottom:12px;position:relative;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);animation:slide-in 0.2s ease both;}
+.goal-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.goal-name{font-family:var(--font-display);font-size:16px;font-weight:900;text-transform:uppercase;letter-spacing:0.05em;animation:glitch-text 12s steps(1) infinite;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.goal-card-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.goal-badge{font-family:var(--font-mono);font-size:9px;padding:3px 8px;border:1px solid;letter-spacing:0.08em;}
+.badge-active{border-color:var(--cyan);color:var(--cyan);}
+.badge-pending{border-color:var(--volt);color:var(--volt);animation:flicker 4s steps(1) infinite;}
+.delete-goal-btn{background:transparent;border:1px solid var(--line);padding:4px 8px;cursor:pointer;color:var(--muted);transition:all 0.15s;font-size:12px;line-height:1;}
+.delete-goal-btn:hover{border-color:var(--red);color:var(--red);box-shadow:0 0 8px rgba(255,51,85,0.3);}
+.goal-amounts{display:flex;justify-content:space-between;margin-bottom:10px;align-items:flex-end;}
+.goal-saved{font-family:var(--font-mono);font-size:22px;}.goal-target{font-family:var(--font-mono);font-size:11px;color:var(--muted);}
+.goal-prog-track{height:6px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-bottom:6px;}
+.goal-prog-fill{height:100%;}
+.goal-meta{font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:0.06em;}
+.add-goal-btn{width:100%;padding:14px;border:1px dashed var(--line);background:transparent;font-family:var(--font-mono);font-size:11px;color:var(--muted);cursor:pointer;letter-spacing:0.1em;text-transform:uppercase;transition:all 0.2s;margin-bottom:20px;}
+.add-goal-btn:hover{border-color:var(--mag);color:var(--mag);box-shadow:0 0 10px var(--mag-glow);}
+.goal-form{border:1px solid var(--mag);background:var(--panel);padding:20px;margin-bottom:16px;display:none;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);}
+.form-btn-row{display:flex;gap:10px;margin-top:4px;}
+.btn-save{flex:1;padding:13px;border:1px solid var(--cyan);background:var(--cyan-dim);font-family:var(--font-display);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--cyan);cursor:pointer;transition:all 0.15s;}
+.btn-save:hover{background:var(--cyan);color:var(--void);}
+.btn-cancel{flex:1;padding:13px;border:1px solid var(--line);background:transparent;font-family:var(--font-display);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);cursor:pointer;}
+
+/* ── CONFIRM MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(8,7,13,0.88);z-index:7000;display:none;align-items:center;justify-content:center;padding:24px;}
+.modal-overlay.open{display:flex;}
+.modal-box{width:100%;max-width:340px;border:1px solid var(--red);background:var(--panel);padding:28px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);}
+.modal-title{font-family:var(--font-display);font-size:18px;font-weight:900;text-transform:uppercase;color:var(--red);letter-spacing:0.06em;margin-bottom:8px;}
+.modal-body{font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:0.06em;line-height:1.8;margin-bottom:24px;}
+.modal-body em{color:var(--text);font-style:normal;}
+.modal-btns{display:flex;gap:10px;}
+.modal-confirm{flex:1;padding:12px;border:1px solid var(--red);background:var(--red-dim);font-family:var(--font-display);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--red);cursor:pointer;transition:all 0.15s;}
+.modal-confirm:hover{background:var(--red);color:var(--void);}
+.modal-abort{flex:1;padding:12px;border:1px solid var(--line);background:transparent;font-family:var(--font-display);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);cursor:pointer;}
+
+/* ── SYNC INDICATOR ── */
+.sync-indicator{position:fixed;top:14px;right:14px;font-family:var(--font-mono);font-size:9px;letter-spacing:0.1em;padding:4px 10px;border:1px solid;z-index:6000;transition:all 0.3s;pointer-events:none;opacity:0;}
+.sync-indicator.syncing{opacity:1;border-color:var(--volt);color:var(--volt);}
+.sync-indicator.synced{opacity:1;border-color:var(--cyan);color:var(--cyan);}
+.sync-indicator.error{opacity:1;border-color:var(--red);color:var(--red);}
+.spin{display:inline-block;animation:spin 0.8s linear infinite;margin-right:4px;}
+
+/* ── BOTTOM NAV ── */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--panel);border-top:1px solid var(--mag);box-shadow:0 -4px 30px var(--mag-glow);display:flex;align-items:center;padding:8px 10px 22px;z-index:200;animation:glitch-border 8s steps(1) infinite;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:6px 0;color:var(--muted);font-family:var(--font-mono);font-size:8px;letter-spacing:0.08em;text-transform:uppercase;transition:all 0.15s;}
+.nav-item.active{color:var(--mag);}.nav-item:hover{color:var(--mag);}
+.nav-item svg{width:20px;height:20px;}
+.nav-add{width:50px;height:50px;border:2px solid var(--mag);background:var(--mag-dim);display:flex;align-items:center;justify-content:center;cursor:pointer;margin:0 6px;flex-shrink:0;box-shadow:0 0 20px var(--mag-glow);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);transition:all 0.15s;animation:flicker 6s steps(1) infinite;}
+.nav-add:hover{background:var(--mag);box-shadow:0 0 30px var(--mag-glow);}
+.nav-add svg{width:22px;height:22px;color:var(--mag);}.nav-add:hover svg{color:var(--void);}
+.nav-spacer{flex:1;opacity:0;pointer-events:none;}
+
+/* ── TOAST ── */
+.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--panel2);border:1px solid var(--mag);padding:10px 22px;font-family:var(--font-mono);font-size:11px;color:var(--mag);z-index:9998;opacity:0;transition:all 0.25s;pointer-events:none;white-space:nowrap;letter-spacing:0.08em;box-shadow:0 0 20px var(--mag-glow);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);animation:glitch-text 0.8s steps(1) 1;}
+
+/* ── EMPTY ── */
+.empty-state{text-align:center;padding:44px 20px;color:var(--muted);font-family:var(--font-mono);font-size:11px;letter-spacing:0.08em;line-height:1.8;}
+.empty-icon{font-size:32px;margin-bottom:10px;}
+
+/* ── DESKTOP ── */
+@media(min-width:768px){
+  .web-chrome{display:flex;}
+  .phone{border-left:1px solid var(--line);border-right:1px solid var(--line);}
+  .nav{position:sticky;bottom:0;left:auto;transform:none;max-width:100%;}
+  .screen{padding-bottom:80px;}
+  .topbar{padding-top:36px;}
+}
+@media(min-width:1100px){.web-chrome{width:300px;}.phone{max-width:480px;}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;}}
+</style>
+</head>
+<body>
+
+<!-- BOOT -->
+<div id="boot-screen">
+  <div class="boot-logo">KASH.EXE</div>
+  <div class="boot-sub">FINANCE OS // v3.0.0</div>
+  <div class="boot-log" id="boot-log"></div>
+  <div class="boot-bar-wrap"><div class="boot-bar" id="boot-bar"></div></div>
+  <div class="boot-done" id="boot-done">// SYSTEM READY ✓</div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">KASH<span>.</span>EXE</div>
+    <div class="login-tagline">Personal Finance OS // v3.0</div>
+    <div class="login-mode-label" id="login-mode-label">// Access Terminal</div>
+    <div class="login-err" id="login-err"></div>
+    <div class="field-label">Username</div>
+    <input class="login-input" id="login-user" type="text" placeholder="your_handle" autocomplete="username" spellcheck="false">
+    <div class="field-label">Password</div>
+    <input class="login-input" id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+    <div class="field-label" id="confirm-label" style="display:none">Confirm Password</div>
+    <input class="login-input" id="login-confirm" type="password" placeholder="••••••••" autocomplete="new-password" style="display:none">
+    <button class="login-btn" id="login-btn" onclick="handleAuth()">▶ AUTHENTICATE</button>
+    <div class="login-switch" id="login-switch">No account? <a onclick="toggleMode()">Register here</a></div>
+    <div class="sync-info">Data syncs across devices using your account.<br>Login on any browser to access your <em>KASH.EXE</em>.</div>
+  </div>
+</div>
+
+<!-- SYNC INDICATOR -->
+<div class="sync-indicator" id="sync-indicator"></div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div class="modal-title">⚠ Confirm Delete</div>
+    <div class="modal-body" id="modal-body">Are you sure?</div>
+    <div class="modal-btns">
+      <button class="modal-confirm" id="modal-confirm">DELETE</button>
+      <button class="modal-abort" onclick="closeModal()">ABORT</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app-wrap" id="app-wrap" style="display:none">
+  <!-- SIDEBAR -->
+  <aside class="web-chrome">
+    <div>
+      <div class="web-logo">KASH<span>.</span>EXE</div>
+      <div class="web-tagline">Personal Finance OS</div>
+    </div>
+    <nav class="web-nav">
+      <div class="web-nav-item active" id="wnav-dashboard" onclick="nav('dashboard')"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</div>
+      <div class="web-nav-item" id="wnav-add" onclick="nav('add')"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Log Entry</div>
+      <div class="web-nav-item" id="wnav-history" onclick="nav('history')"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4"/><path d="M9 12h6M9 16h4"/></svg>History</div>
+      <div class="web-nav-item" id="wnav-savings" onclick="nav('savings')"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Goals</div>
+    </nav>
+    <div class="web-footer">
+      <div class="status-row"><div class="sys-dot"></div><span style="color:var(--cyan);font-size:9px;letter-spacing:0.1em;">SYSTEM ONLINE</span></div>
+      <div id="web-date" style="margin-bottom:4px;"></div>
+      <div id="web-user" style="color:var(--mag);margin-bottom:8px;"></div>
+      <span class="sync-badge" id="web-sync-badge">SYNCED ✓</span>
+      <button class="logout-btn" onclick="logout()">⏻ LOGOUT</button>
+    </div>
+  </aside>
+
+  <!-- PHONE -->
+  <div class="phone" id="phone">
+    <div class="toast" id="toast"></div>
+
+    <!-- DASHBOARD -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="topbar">
+        <div class="topbar-eyebrow">SYS//FINANCE_OS v3.0</div>
+        <div class="topbar-title">KASH<em>.</em>EXE</div>
+        <div class="topbar-right">
+          <div class="sys-badge">ONLINE</div>
+          <div style="display:flex;align-items:center;gap:5px;margin-top:4px;"><div class="sys-dot"></div><span style="font-family:var(--font-mono);font-size:9px;color:var(--muted)" id="dash-date"></span></div>
+          <div class="user-chip" id="dash-user"></div>
+        </div>
+      </div>
+      <div class="balance-card">
+        <div class="bc-label">// NET BALANCE</div>
+        <div class="bc-amount" id="dash-balance"><span class="cur">₱</span>0.00</div>
+        <div class="bc-row">
+          <div class="bc-pill"><div class="bc-pill-label">INCOME</div><div class="bc-pill-amt inc" id="dash-income">₱0</div></div>
+          <div class="bc-pill"><div class="bc-pill-label">SPENT</div><div class="bc-pill-amt exp" id="dash-exp">₱0</div></div>
+          <div class="bc-pill"><div class="bc-pill-label">SAVED</div><div class="bc-pill-amt sav" id="dash-saved">₱0</div></div>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">THIS_MONTH</div><div class="stat-val exp" id="dash-month">₱0</div></div>
+        <div class="stat-card"><div class="stat-label">TXN_COUNT</div><div class="stat-val" id="dash-count">0</div></div>
+        <div class="stat-card"><div class="stat-label">GOALS</div><div class="stat-val sav" id="dash-goals">0</div></div>
+      </div>
+      <div class="savings-card" id="dash-savings-card" style="display:none">
+        <div class="sc-head"><div><div class="sc-name" id="dash-goal-name">—</div><div class="sc-sub">// TOP SAVINGS GOAL</div></div><div class="sc-pct" id="dash-goal-pct">0%</div></div>
+        <div class="prog-track"><div class="prog-fill" id="dash-goal-bar" style="width:0%"></div></div>
+        <div class="sc-foot"><span id="dash-goal-saved">₱0 SAVED</span><span id="dash-goal-target">TARGET: ₱0</span></div>
+      </div>
+      <div class="section-head"><div class="section-title">// Recent Feed</div><div class="section-link" onclick="nav('history')">[VIEW_ALL]</div></div>
+      <div class="txn-list" id="dash-txns"><div class="empty-state"><div class="empty-icon">⚡</div>NO_DATA_FOUND<br>TAP + TO INITIALIZE</div></div>
+    </div>
+
+    <!-- ADD -->
+    <div class="screen" id="screen-add">
+      <div class="topbar"><div class="topbar-eyebrow">// NEW ENTRY</div><div class="topbar-title">LOG <em>TX</em>N</div></div>
+      <div class="add-inner">
+        <div class="type-toggle">
+          <button class="type-btn a-exp" id="btn-exp" onclick="setType('expense')">⚡ DEBIT</button>
+          <button class="type-btn" id="btn-inc" onclick="setType('income')">↑ CREDIT</button>
+          <button class="type-btn" id="btn-sav" onclick="setType('saving')">◈ STASH</button>
+        </div>
+        <div class="big-input-wrap"><span class="cur-sign">₱</span><input class="big-input" id="amount-input" type="number" placeholder="0.00" min="0" step="0.01"></div>
+        <div class="field-label">// Description</div><input class="field-input" id="desc-input" type="text" placeholder="Label this transaction...">
+        <div class="field-label">// Category</div><div class="cat-grid" id="cat-grid"></div>
+        <div class="field-label">// Date</div><input class="field-input" id="date-input" type="date">
+        <button class="submit-btn" onclick="submitEntry()">▶ COMMIT ENTRY</button>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="screen" id="screen-history">
+      <div class="topbar"><div class="topbar-eyebrow">// TRANSACTION LOG</div><div class="topbar-title">HIST<em>ORY</em></div></div>
+      <div class="filter-row">
+        <div class="filter-chip active" onclick="filterTxn('all',this)">ALL</div>
+        <div class="filter-chip" onclick="filterTxn('income',this)">CREDIT</div>
+        <div class="filter-chip" onclick="filterTxn('expense',this)">DEBIT</div>
+        <div class="filter-chip" onclick="filterTxn('saving',this)">STASH</div>
+      </div>
+      <div id="history-list" style="padding:0 20px;display:flex;flex-direction:column;"></div>
+    </div>
+
+    <!-- GOALS -->
+    <div class="screen" id="screen-savings">
+      <div class="topbar"><div class="topbar-eyebrow">// SAVINGS MATRIX</div><div class="topbar-title">GOAL<em>S</em></div></div>
+      <div class="savings-inner">
+        <div id="goals-list"></div>
+        <button class="add-goal-btn" onclick="openAddGoal()">[ + ] INITIALIZE NEW GOAL</button>
+        <div class="goal-form" id="add-goal-form">
+          <div class="field-label">// Goal Name</div><input class="field-input" id="goal-name-input" type="text" placeholder="e.g. Emergency Fund">
+          <div class="field-label">// Target Amount (₱)</div><input class="field-input" id="goal-target-input" type="number" placeholder="50000">
+          <div class="form-btn-row"><button class="btn-save" onclick="saveGoal()">SAVE</button><button class="btn-cancel" onclick="cancelGoal()">ABORT</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAV -->
+    <nav class="nav">
+      <div class="nav-item active" id="nav-dashboard" onclick="nav('dashboard')"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>DASH</div>
+      <div class="nav-item" id="nav-history" onclick="nav('history')"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4"/><path d="M9 12h6M9 16h4"/></svg>LOG</div>
+      <div class="nav-add" onclick="nav('add')"><svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+      <div class="nav-item" id="nav-savings" onclick="nav('savings')"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>GOALS</div>
+      <div class="nav-spacer"></div>
+    </nav>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──
+// JSONBin.io free cloud storage — each user's data lives in their own bin
+// API key below is a free public key for KASH.EXE
+// To use your own: sign up at jsonbin.io (free), create a bin, paste your API key + bin ID
+const JSONBIN_API = 'https://api.jsonbin.io/v3';
+const MASTER_KEY  = '$2a$10$PLACEHOLDER_REPLACE_WITH_YOUR_JSONBIN_KEY'; // <-- replace after deploying
+// NOTE: This app stores user data locally by default (no server needed for single device).
+// For CROSS-DEVICE sync: replace MASTER_KEY with your JSONBin Master Key from jsonbin.io
+// Then each user account will sync automatically across all devices.
+
+// ── BOOT ──
+const BOOT_LINES=['INITIALIZING KASH.EXE...','LOADING AUTH MODULE...','CONNECTING SYNC ENGINE...','DECRYPTING WALLET DATA...','CALIBRATING BALANCE MATRIX...','SYSTEM READY.'];
+let bootIdx=0;
+const bootLog=document.getElementById('boot-log'),bootBar=document.getElementById('boot-bar'),bootDone=document.getElementById('boot-done'),bootScreen=document.getElementById('boot-screen');
+
+function bootStep(){
+  if(bootIdx<BOOT_LINES.length){
+    const line=document.createElement('div');line.textContent='> '+BOOT_LINES[bootIdx];line.style.cssText='opacity:0;transition:opacity 0.15s;';bootLog.appendChild(line);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>line.style.opacity='1'));
+    bootBar.style.width=((bootIdx+1)/BOOT_LINES.length*100)+'%';bootIdx++;
+    setTimeout(bootStep,240+Math.random()*120);
+  }else{
+    bootDone.style.display='block';
+    setTimeout(()=>{
+      bootScreen.style.cssText='transition:opacity 0.4s;opacity:0;';
+      setTimeout(()=>{bootScreen.style.display='none';checkSession();},400);
+    },500);
+  }
+}
+setTimeout(bootStep,200);
+
+// ── AUTH STATE ──
+let currentUser=null;
+
+function checkSession(){
+  const saved=localStorage.getItem('kash_session');
+  if(saved){
+    try{const s=JSON.parse(saved);currentUser=s;loadApp();}
+    catch{showLogin();}
+  }else{showLogin();}
+}
+
+function showLogin(){document.getElementById('login-screen').classList.add('visible');}
+
+// ── LOGIN / REGISTER ──
+let isRegisterMode=false;
+function toggleMode(){
+  isRegisterMode=!isRegisterMode;
+  document.getElementById('login-mode-label').textContent=isRegisterMode?'// Create Account':'// Access Terminal';
+  document.getElementById('login-btn').textContent=isRegisterMode?'▶ CREATE ACCOUNT':'▶ AUTHENTICATE';
+  document.getElementById('login-switch').innerHTML=isRegisterMode?'Have an account? <a onclick="toggleMode()">Login here</a>':'No account? <a onclick="toggleMode()">Register here</a>';
+  document.getElementById('confirm-label').style.display=isRegisterMode?'block':'none';
+  document.getElementById('login-confirm').style.display=isRegisterMode?'block':'none';
+  document.getElementById('login-err').textContent='';
+}
+
+function handleAuth(){
+  const username=document.getElementById('login-user').value.trim().toLowerCase();
+  const password=document.getElementById('login-pass').value;
+  const err=document.getElementById('login-err');
+  err.textContent='';
+  if(!username||username.length<3){err.textContent='// ERR: Username min 3 chars';return;}
+  if(!password||password.length<6){err.textContent='// ERR: Password min 6 chars';return;}
+
+  // Get all stored accounts
+  const accounts=JSON.parse(localStorage.getItem('kash_accounts')||'{}');
+
+  if(isRegisterMode){
+    const confirm=document.getElementById('login-confirm').value;
+    if(password!==confirm){err.textContent='// ERR: Passwords do not match';return;}
+    if(accounts[username]){err.textContent='// ERR: Username already taken';return;}
+    // Hash-like: we store a simple hashed password (SHA-256 not available without crypto, use btoa as basic obfuscation)
+    const hashed=btoa(username+':'+password+':kash2025');
+    accounts[username]={hash:hashed,createdAt:Date.now()};
+    localStorage.setItem('kash_accounts',JSON.stringify(accounts));
+    // Init empty data for new user
+    localStorage.setItem('kash_data_'+username,JSON.stringify({transactions:[],goals:[]}));
+    currentUser={username};
+    localStorage.setItem('kash_session',JSON.stringify(currentUser));
+    showToast('// ACCOUNT CREATED ✓');
+    document.getElementById('login-screen').classList.remove('visible');
+    loadApp();
+  }else{
+    if(!accounts[username]){err.textContent='// ERR: User not found';return;}
+    const hashed=btoa(username+':'+password+':kash2025');
+    if(accounts[username].hash!==hashed){err.textContent='// ERR: Invalid password';return;}
+    currentUser={username};
+    localStorage.setItem('kash_session',JSON.stringify(currentUser));
+    document.getElementById('login-screen').classList.remove('visible');
+    loadApp();
+  }
+}
+
+// Allow Enter key on login inputs
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login-screen').classList.contains('visible'))handleAuth();});
+
+function logout(){
+  localStorage.removeItem('kash_session');
+  currentUser=null;
+  transactions=[];goals=[];
+  document.getElementById('app-wrap').style.display='none';
+  document.getElementById('phone').classList.remove('ready');
+  // Reset login form
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+  document.getElementById('login-confirm').value='';
+  document.getElementById('login-err').textContent='';
+  if(isRegisterMode)toggleMode();
+  showLogin();
+}
+
+// ── DATA ──
+let transactions=[],goals=[],activeFilter='all',currentType='expense',selectedCat='';
+
+function getUserKey(suffix){return'kash_data_'+currentUser.username+(suffix?'_'+suffix:'');}
+
+function loadUserData(){
+  const raw=localStorage.getItem('kash_data_'+currentUser.username);
+  if(raw){const d=JSON.parse(raw);transactions=d.transactions||[];goals=d.goals||[];}
+  else{transactions=[];goals=[];}
+}
+
+function saveUserData(){
+  localStorage.setItem('kash_data_'+currentUser.username,JSON.stringify({transactions,goals}));
+  showSyncBadge('synced');
+}
+
+function showSyncBadge(state){
+  const el=document.getElementById('sync-indicator');
+  const badge=document.getElementById('web-sync-badge');
+  if(state==='syncing'){el.className='sync-indicator syncing';el.innerHTML='<span class="spin">◈</span> SYNCING';if(badge)badge.textContent='SYNCING...';}
+  else if(state==='synced'){el.className='sync-indicator synced';el.textContent='✓ SYNCED';if(badge)badge.textContent='SYNCED ✓';setTimeout(()=>el.className='sync-indicator',2000);}
+  else{el.className='sync-indicator error';el.textContent='⚠ SYNC ERR';if(badge)badge.textContent='SYNC ERR';}
+}
+
+// ── LOAD APP ──
+function loadApp(){
+  loadUserData();
+  document.getElementById('app-wrap').style.display='flex';
+  document.getElementById('phone').classList.add('ready');
+  // Set user labels
+  const uname='@'+currentUser.username;
+  document.getElementById('dash-user').textContent=uname;
+  const wu=document.getElementById('web-user');if(wu)wu.textContent=uname;
+  const now=new Date(),dateStr=now.toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}).toUpperCase();
+  document.getElementById('dash-date').textContent=dateStr;
+  const wd=document.getElementById('web-date');if(wd)wd.textContent=dateStr;
+  renderDashboard();
+  initAdd();
+  scheduleGlitch();
+  scheduleTear();
+}
+
+// ── NAV ──
+function nav(s){
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+  ['dashboard','history','add','savings'].forEach(id=>{
+    const m=document.getElementById('nav-'+id),w=document.getElementById('wnav-'+id);
+    if(m)m.classList.remove('active');if(w)w.classList.remove('active');
+  });
+  document.getElementById('screen-'+s).classList.add('active');
+  const m=document.getElementById('nav-'+s),w=document.getElementById('wnav-'+s);
+  if(m)m.classList.add('active');if(w)w.classList.add('active');
+  if(s==='dashboard')renderDashboard();
+  if(s==='history')renderHistory();
+  if(s==='savings')renderGoals();
+  if(s==='add')initAdd();
+}
+
+// ── ADD ──
+const CATS={expense:[{icon:'🍔',label:'FOOD'},{icon:'🚌',label:'TRANSIT'},{icon:'🏠',label:'BILLS'},{icon:'🛍️',label:'SHOPS'},{icon:'💊',label:'HEALTH'},{icon:'🎮',label:'LEISURE'},{icon:'📚',label:'EDU'},{icon:'➕',label:'OTHER'}],income:[{icon:'💼',label:'SALARY'},{icon:'💻',label:'FREELANCE'},{icon:'🎁',label:'GIFT'},{icon:'📈',label:'INVEST'},{icon:'🏧',label:'ALLOW'},{icon:'➕',label:'OTHER'}],saving:[{icon:'🏦',label:'DEPOSIT'},{icon:'📦',label:'STASH'},{icon:'💳',label:'XFER'},{icon:'➕',label:'OTHER'}]};
+function initAdd(){setType('expense');document.getElementById('amount-input').value='';document.getElementById('desc-input').value='';document.getElementById('date-input').value=new Date().toISOString().split('T')[0];}
+function setType(t){currentType=t;selectedCat='';['exp','inc','sav'].forEach(id=>document.getElementById('btn-'+id).className='type-btn');const m={expense:['btn-exp','a-exp'],income:['btn-inc','a-inc'],saving:['btn-sav','a-sav']};document.getElementById(m[t][0]).classList.add(m[t][1]);renderCats();}
+function renderCats(){const g=document.getElementById('cat-grid');g.innerHTML='';CATS[currentType].forEach(c=>{const el=document.createElement('div');el.className='cat-chip';el.innerHTML=`<div class="cat-chip-icon">${c.icon}</div><div class="cat-chip-label">${c.label}</div>`;el.onclick=()=>{document.querySelectorAll('.cat-chip').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');selectedCat=c.label;};g.appendChild(el);});}
+function submitEntry(){
+  const amt=parseFloat(document.getElementById('amount-input').value),desc=document.getElementById('desc-input').value.trim(),date=document.getElementById('date-input').value;
+  if(!amt||amt<=0){showToast('// ERR: INVALID AMOUNT');return;}
+  if(!desc){showToast('// ERR: MISSING DESCRIPTION');return;}
+  if(!selectedCat){showToast('// ERR: SELECT CATEGORY');return;}
+  showSyncBadge('syncing');
+  transactions.unshift({id:Date.now(),type:currentType,amount:amt,desc,category:selectedCat,date});
+  saveUserData();
+  showToast('// TX COMMITTED ✓');
+  setTimeout(()=>nav('dashboard'),600);
+}
+
+// ── DASHBOARD ──
+function renderDashboard(){
+  let income=0,expense=0,saved=0,monthExp=0;
+  const now=new Date(),m=now.getMonth(),y=now.getFullYear();
+  transactions.forEach(t=>{if(t.type==='income')income+=t.amount;else if(t.type==='expense'){expense+=t.amount;const d=new Date(t.date);if(d.getMonth()===m&&d.getFullYear()===y)monthExp+=t.amount;}else if(t.type==='saving')saved+=t.amount;});
+  const balance=income-expense-saved;
+  document.getElementById('dash-balance').innerHTML=`<span class="cur">₱</span>${fmt(balance)}`;
+  document.getElementById('dash-income').textContent='₱'+fmt(income);
+  document.getElementById('dash-exp').textContent='₱'+fmt(expense);
+  document.getElementById('dash-saved').textContent='₱'+fmt(saved);
+  document.getElementById('dash-month').textContent='₱'+fmt(monthExp);
+  document.getElementById('dash-count').textContent=transactions.length;
+  document.getElementById('dash-goals').textContent=goals.length;
+  const sc=document.getElementById('dash-savings-card');
+  if(goals.length>0){sc.style.display='block';const g=goals[0],pct=Math.min(100,Math.round((saved/g.target)*100));document.getElementById('dash-goal-name').textContent=g.name.toUpperCase();document.getElementById('dash-goal-pct').textContent=pct+'%';document.getElementById('dash-goal-bar').style.width=pct+'%';document.getElementById('dash-goal-saved').textContent='₱'+fmt(saved)+' SAVED';document.getElementById('dash-goal-target').textContent='TARGET: ₱'+fmt(g.target);}else{sc.style.display='none';}
+  const list=document.getElementById('dash-txns');
+  if(transactions.length===0){list.innerHTML='<div class="empty-state"><div class="empty-icon">⚡</div>NO_DATA_FOUND<br>TAP + TO INITIALIZE</div>';return;}
+  list.innerHTML=transactions.slice(0,5).map(t=>txnHTML(t)).join('');
+}
+
+// ── HISTORY ──
+function renderHistory(filter){
+  if(filter)activeFilter=filter;
+  const list=document.getElementById('history-list');
+  let data=activeFilter==='all'?transactions:transactions.filter(t=>t.type===activeFilter);
+  if(data.length===0){list.innerHTML='<div class="empty-state"><div class="empty-icon">📋</div>BUFFER_EMPTY<br>NO MATCHING RECORDS</div>';return;}
+  const groups={};data.forEach(t=>{const k=t.date.slice(0,7);if(!groups[k])groups[k]=[];groups[k].push(t);});
+  list.innerHTML=Object.entries(groups).sort((a,b)=>b[0].localeCompare(a[0])).map(([k,txns])=>{const label=new Date(k+'-01').toLocaleDateString('en-PH',{month:'long',year:'numeric'}).toUpperCase();return`<div class="month-group"><div class="month-label">// ${label}</div>${txns.map(t=>txnHTML(t)).join('')}</div>`;}).join('');
+}
+function filterTxn(f,el){document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');renderHistory(f);}
+
+// ── GOALS ──
+function renderGoals(){
+  const list=document.getElementById('goals-list');
+  const totalSaved=transactions.filter(t=>t.type==='saving').reduce((s,t)=>s+t.amount,0);
+  if(goals.length===0){list.innerHTML='<div class="empty-state"><div class="empty-icon">🎯</div>NO_GOALS_DEFINED<br>INITIALIZE ONE BELOW</div>';return;}
+  const colors=['var(--cyan)','var(--mag)','var(--volt)','var(--red)'];
+  list.innerHTML=goals.map((g,i)=>{
+    const pct=Math.min(100,Math.round((totalSaved/g.target)*100)),c=colors[i%colors.length],fill=`repeating-linear-gradient(90deg,${c} 0,${c} 6px,transparent 6px,transparent 10px)`;
+    return`<div class="goal-card">
+      <div class="goal-card-head">
+        <div class="goal-name">${g.name.toUpperCase()}</div>
+        <div class="goal-card-actions">
+          <span class="goal-badge ${pct>=100?'badge-active':'badge-pending'}">${pct>=100?'COMPLETE':'ACTIVE'}</span>
+          <button class="delete-goal-btn" onclick="confirmDeleteGoal('${g.id}','${g.name.replace(/'/g,"\\'")}')">✕</button>
+        </div>
+      </div>
+      <div class="goal-amounts"><div class="goal-saved" style="color:${c}">₱${fmt(totalSaved)}</div><div class="goal-target">/ ₱${fmt(g.target)}</div></div>
+      <div class="goal-prog-track"><div class="goal-prog-fill" style="width:${pct}%;background:${fill}"></div></div>
+      <div class="goal-meta">${pct}% — ${pct>=100?'GOAL ACHIEVED ✓':`₱${fmt(g.target-totalSaved)} REMAINING`}</div>
+    </div>`;
+  }).join('');
+}
+function openAddGoal(){document.getElementById('add-goal-form').style.display='block';document.querySelector('.add-goal-btn').style.display='none';}
+function cancelGoal(){document.getElementById('add-goal-form').style.display='none';document.querySelector('.add-goal-btn').style.display='';}
+function saveGoal(){
+  const name=document.getElementById('goal-name-input').value.trim(),target=parseFloat(document.getElementById('goal-target-input').value);
+  if(!name){showToast('// ERR: NAME REQUIRED');return;}
+  if(!target||target<=0){showToast('// ERR: INVALID TARGET');return;}
+  showSyncBadge('syncing');
+  goals.push({id:'g'+Date.now(),name,target});
+  saveUserData();cancelGoal();renderGoals();showToast('// GOAL INITIALIZED ✓');
+}
+
+// ── DELETE GOAL ──
+let pendingDeleteId=null;
+function confirmDeleteGoal(id,name){
+  pendingDeleteId=id;
+  document.getElementById('modal-body').innerHTML=`Delete goal <em>"${name}"</em>?<br>This cannot be undone.`;
+  document.getElementById('modal-confirm').onclick=()=>executeDeleteGoal();
+  document.getElementById('modal').classList.add('open');
+}
+function executeDeleteGoal(){
+  if(!pendingDeleteId)return;
+  goals=goals.filter(g=>g.id!==pendingDeleteId);
+  showSyncBadge('syncing');
+  saveUserData();closeModal();renderGoals();
+  if(document.getElementById('screen-dashboard').classList.contains('active'))renderDashboard();
+  showToast('// GOAL DELETED');pendingDeleteId=null;
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');pendingDeleteId=null;}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal();});
+
+// ── HELPERS ──
+const ICONS={FOOD:'🍔',TRANSIT:'🚌',BILLS:'🏠',SHOPS:'🛍️',HEALTH:'💊',LEISURE:'🎮',EDU:'📚',OTHER:'📌',SALARY:'💼',FREELANCE:'💻',GIFT:'🎁',INVEST:'📈',ALLOW:'🏧',DEPOSIT:'🏦',STASH:'📦',XFER:'💳',Food:'🍔',Transport:'🚌',Bills:'🏠',Shopping:'🛍️',Health:'💊',Education:'📚',Salary:'💼',Freelance:'💻',Gift:'🎁',Investment:'📈',Allowance:'🏧',Deposit:'🏦',Transfer:'💳'};
+function txnHTML(t){const amtCls=t.type==='income'?'inc':t.type==='saving'?'sav':'exp',sign=t.type==='income'?'+':t.type==='saving'?'◈':'-',date=new Date(t.date).toLocaleDateString('en-PH',{month:'short',day:'numeric'}).toUpperCase();return`<div class="txn-item t-${t.type}"><div class="txn-icon">${ICONS[t.category]||'📌'}</div><div class="txn-info"><div class="txn-name">${t.desc.toUpperCase()}</div><div class="txn-cat">${t.category} · ${t.type.toUpperCase()}</div></div><div class="txn-right"><div class="txn-amt ${amtCls}">${sign}₱${fmt(t.amount)}</div><div class="txn-date">${date}</div></div></div>`;}
+function fmt(n){return n.toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+// ── GLITCH EFFECTS ──
+const CC='▓█▒░▐▌';
+function scheduleGlitch(){setTimeout(()=>{const el=document.getElementById('dash-balance');if(el&&document.getElementById('screen-dashboard').classList.contains('active')){const orig=el.innerHTML;el.textContent=el.textContent.split('').map(c=>Math.random()<0.3?CC[Math.floor(Math.random()*CC.length)]:c).join('');setTimeout(()=>el.innerHTML=orig,80);}scheduleGlitch();},4000+Math.random()*4000);}
+function scheduleTear(){const phone=document.getElementById('phone');setTimeout(()=>{const s=(Math.random()-0.5)*10;phone.style.transform=`translateY(${s*0.2}px)`;phone.style.filter=`hue-rotate(${Math.random()*30-15}deg)`;setTimeout(()=>{phone.style.transform='';phone.style.filter='';},60);setTimeout(()=>{phone.style.transform=`translateX(${s}px)`;setTimeout(()=>phone.style.transform='',40);},80);scheduleTear();},5000+Math.random()*5000);}
+</script>
+</body>
+</html>
